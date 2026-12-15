@@ -4,6 +4,7 @@ import express from 'express';
 import Sale from '../models/Sale.js';
 import { requireAdmin } from '../roles.js';
 import Product from '../models/Product.js';
+import { applyDiscount, splitDiscount, validateDetails } from '../orderRules.js';
 
 const router = express.Router();
 
@@ -54,7 +55,7 @@ router.post('/', requireAdmin, async (req, res) => {
             {
                 $inc: { stock: -Number(quantity) }
             },
-            { new: true }
+            { returnDocument: 'after' }
         );
 
         if (!updatedProduct) {
@@ -92,10 +93,38 @@ router.post('/', requireAdmin, async (req, res) => {
     }
 });
 
+// PRICE QUOTE for a cart (+ optional discount code). Prices always come from the database.
+router.post('/quote', async (req, res) => {
+    try {
+        const wanted = new Map();
+        for (const { productId, quantity } of Array.isArray(req.body?.items) ? req.body.items : []) {
+            const qty = Number(quantity);
+            if (!mongoose.isValidObjectId(productId) || !Number.isInteger(qty) || qty < 1) {
+                return res.status(400).json({ message: 'Valid product and quantity are required' });
+            }
+            wanted.set(String(productId), (wanted.get(String(productId)) || 0) + qty);
+        }
+        if (!wanted.size) return res.status(400).json({ message: 'Cart is empty' });
+        const products = await Product.find({ _id: { $in: [...wanted.keys()] }, owner: req.storeId }).select('sellingPrice');
+        if (products.length !== wanted.size) return res.status(400).json({ message: 'An item in your cart is no longer available.' });
+        const subtotal = products.reduce((n, p) => n + p.sellingPrice * wanted.get(String(p._id)), 0);
+        const { code, amount, label } = applyDiscount(subtotal, req.body?.discountCode);
+        res.json({ subtotal, discount: amount, total: subtotal - amount, code, label });
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+});
+
 // CREATE one order with many products (all succeed or none)
 router.post('/bulk', async (req, res) => {
     const { items, customerName, paymentMethod } = req.body;
     const payment = req.isAdmin ? 'Cash' : paymentMethod === 'UPI' ? 'UPI' : 'COD';
+    let delivery = { name: '', phone: '', address: '', pincode: '' };
+    if (!req.isAdmin) {
+        const checked = validateDetails(req.body?.delivery);
+        if (checked.error) return res.status(400).json({ message: checked.error });
+        delivery = checked.clean;
+    }
     const wanted = new Map();
     for (const { productId, quantity } of Array.isArray(items) ? items : []) {
         const qty = Number(quantity);
@@ -114,15 +143,23 @@ router.post('/bulk', async (req, res) => {
             const product = await Product.findOneAndUpdate(
                 { _id: productId, owner: req.storeId, stock: { $gte: quantity } },
                 { $inc: { stock: -quantity } },
-                { new: true }
+                { returnDocument: 'after' }
             );
             if (!product) throw new Error('Not enough stock for an item in the cart. Refresh and try again.');
             taken.push([productId, quantity]);
             rows.push({
                 owner: req.storeId, orderId, paymentMethod: payment, buyer: req.user.id, product: product._id, productName: product.name,
                 quantity, sellingPrice: product.sellingPrice, total: product.sellingPrice * quantity,
-                customerName: req.isAdmin ? customerName || 'Walk-in Customer' : req.user.name
+                customerName: req.isAdmin ? customerName || 'Walk-in Customer' : delivery.name,
+                customerPhone: delivery.phone, address: delivery.address, pincode: delivery.pincode
             });
+        }
+        // Discount is applied once to the whole order, then spread across its lines.
+        const subtotal = rows.reduce((n, r) => n + r.total, 0);
+        const { code, amount } = applyDiscount(subtotal, req.body?.discountCode);
+        if (amount > 0) {
+            const shares = splitDiscount(rows.map((r) => r.total), amount);
+            rows.forEach((r, i) => { r.discountCode = code; r.discountAmount = shares[i]; r.total = Math.round((r.total - shares[i]) * 100) / 100; });
         }
         res.status(201).json(await Sale.insertMany(rows));
     } catch (error) {

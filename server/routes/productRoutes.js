@@ -18,7 +18,7 @@ router.post('/', requireAdmin, async (req, res) => {
 router.put('/:id', requireAdmin, async (req, res) => {
   try {
     const { owner, _id, __v, ...updates } = req.body;
-    const product = await Product.findOneAndUpdate({ _id: req.params.id, owner: req.user.id }, updates, { new: true, runValidators: true });
+    const product = await Product.findOneAndUpdate({ _id: req.params.id, owner: req.user.id }, updates, { returnDocument: 'after', runValidators: true });
     if (!product) return res.status(404).json({ message: 'Product not found' });
     res.json(product);
   } catch (error) { res.status(400).json({ message: error.message }); }

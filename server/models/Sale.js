@@ -30,7 +30,12 @@ const saleSchema = new mongoose.Schema({
     customerName: {
         type: String,
         default: 'Walk-in Customer'
-    }
+    },
+    customerPhone: { type: String, default: '' },
+    address: { type: String, default: '' },
+    pincode: { type: String, default: '' },
+    discountCode: { type: String, default: '' },
+    discountAmount: { type: Number, default: 0 }
 }, { timestamps: true });
 
 const Sale = mongoose.model('Sale', saleSchema);

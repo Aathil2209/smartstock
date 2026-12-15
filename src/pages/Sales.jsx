@@ -29,10 +29,12 @@ function untilt(e) {
   e.currentTarget.style.removeProperty("--ry");
 }
 
-export function SaleForm({ products, customers = [], onCreateOrder, buyerName }) {
+export function SaleForm({ products, customers = [], onCreateOrder, buyerName, cart: cartProp, setCart: setCartProp }) {
   const toast = useToast();
   const [customer, setCustomer] = useState(buyerName || "");
-  const [cart, setCart] = useState({}); // productId -> quantity
+  const [localCart, setLocalCart] = useState({}); // productId -> quantity
+  const cart = cartProp ?? localCart; // Shop page can own the cart so the AI chat can add to it
+  const setCart = setCartProp ?? setLocalCart;
   const [search, setSearch] = useState("");
   const [payment, setPayment] = useState("COD");
   const [error, setError] = useState("");
@@ -174,7 +176,7 @@ export function SaleForm({ products, customers = [], onCreateOrder, buyerName })
         )}
         {error && <p className="form-error" role="alert"><Icon name="alert" size={16} />{error}</p>}
         <button type="submit" className="btn btn--primary btn--lg btn--block" disabled={saving || !lines.length}>
-          {saving ? "Saving..." : buyerName ? "Place order" : "Complete sale"}
+          {saving ? "Saving..." : buyerName ? `Buy now${units ? ` (${money(total)})` : ""}` : "Complete sale"}
         </button>
       </aside>
     </form>

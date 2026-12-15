@@ -110,8 +110,9 @@ export default function useInventory() {
 
   const createOrder = useCallback(
     async (order) => {
-      await service.createOrder(order);
+      const rows = await service.createOrder(order);
       await load();
+      return rows;
     },
     [load],
   );

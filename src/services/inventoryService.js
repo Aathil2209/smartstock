@@ -67,3 +67,11 @@ export function createSale(sale) {
 export function createOrder(order) {
   return request("/api/sales/bulk", json("POST", order), "Could not create sale.");
 }
+
+export function askAssistant(messages, cart = []) {
+  return request("/api/chat", json("POST", { messages, cart }), "The assistant is unavailable right now.");
+}
+
+export function getQuote(items, discountCode) {
+  return request("/api/sales/quote", json("POST", { items, discountCode }), "Could not calculate the total.");
+}

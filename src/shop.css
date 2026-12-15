@@ -41,3 +41,55 @@
 .pay legend { font-weight: 700; margin-bottom: 8px; }
 .pay label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-xs); cursor: pointer; }
 .pay__demo { font-size: 13px; color: var(--muted); }
+.chat__fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; padding: 12px 18px; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 700; box-shadow: var(--shadow-pop); cursor: pointer; }
+.chat { position: fixed; right: 20px; bottom: 76px; z-index: 60; display: flex; flex-direction: column; width: min(380px, calc(100vw - 24px)); height: min(520px, calc(100vh - 110px)); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-pop); overflow: hidden; }
+.chat__head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--brand); color: #fff; }
+.chat__close { border: 0; background: transparent; color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.chat__body { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow-y: auto; }
+.chat__msg { max-width: 88%; padding: 10px 12px; border-radius: 14px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat__msg--assistant { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--line); }
+.chat__msg--user { align-self: flex-end; background: var(--brand); color: #fff; }
+.chat__msg.is-error { border-color: #dc2626; }
+.chat__product { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; }
+.chat__quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 8px; }
+.chat__quick button { padding: 5px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface-2); color: inherit; font-size: 12px; cursor: pointer; }
+.chat__quick button:disabled { opacity: .5; cursor: not-allowed; }
+.chat__form { display: flex; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
+.chat__form .input { flex: 1; min-width: 0; }
+.shopbar { row-gap: 8px; }
+.shopbar__count { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-weight: 700; }
+.cart__list--page { max-height: none; }
+.cart__list--page li { flex-wrap: nowrap; }
+.cart__line { min-width: 80px; text-align: right; }
+.summary__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 0; }
+.summary__row--ok { color: var(--ok-ink); }
+.coupon { display: flex; gap: 8px; align-items: center; }
+.coupon .input { flex: 1; min-width: 0; text-transform: uppercase; }
+.coupon--ok { justify-content: space-between; padding: 8px 12px; border-radius: var(--r-xs); background: var(--ok-bg); color: var(--ok-ink); }
+.done { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.done__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+textarea.input { resize: vertical; min-height: 84px; font-family: inherit; }
+.chat__head > span { display: flex; align-items: center; gap: 10px; }
+.chat__link { border: 0; background: transparent; color: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; opacity: .9; }
+.chat__pinfo { flex: 1; min-width: 0; line-height: 1.35; }
+.chat__product .thumb { flex: none; }
+.chat__cartbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; border-top: 1px solid var(--line); background: var(--brand-50); font-size: 13px; font-weight: 600; }
+.chat__cartbar > span:last-child { display: flex; gap: 6px; }
+.chat__typing { display: flex; gap: 5px; padding: 12px 14px; }
+.chat__typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: chatdot 1s infinite ease-in-out; }
+.chat__typing span:nth-child(2) { animation-delay: .15s; }
+.chat__typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes chatdot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .chat__typing span { animation: none; opacity: .6; } }
+
+/* AI shopping actions and product comparison */
+.chat__product { align-items: flex-start; }
+.chat__product-actions { display: flex; flex-direction: column; gap: 5px; flex: none; }
+.chat__pinfo small { color: var(--muted); font-size: 11px; }
+.chat__add-all { margin-top: 10px; width: 100%; }
+.chat__compare { max-width: 100%; padding: 10px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); }
+.chat__compare-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+.chat__compare-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 12px; }
+.chat__compare-value { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; font-weight: 700; }
+.chat__compare-value small { color: var(--muted); font-size: 10px; font-weight: 400; }
+.chat__remove { border: 0; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; }
